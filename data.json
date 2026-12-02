@@ -1,0 +1,112 @@
+[
+  {
+    "id": 1796012174999,
+    "date": "2026-11-30",
+    "entry_date": "2026-11-30",
+    "type": "Hospital Bill",
+    "name": "lyka",
+    "address": "wdwdw",
+    "amount": 500,
+    "remarks": "amomc",
+    "pay": "G.L Hospital Bill"
+  },
+  {
+    "id": 1796000352834,
+    "date": "2026-11-30",
+    "entry_date": "2026-11-30",
+    "type": "Hospital Bill",
+    "name": "chang gala",
+    "address": "wdw",
+    "amount": 50,
+    "remarks": "amomc",
+    "pay": "G.L Hospital Bill"
+  },
+  {
+    "id": 1795954181998,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "bantilan",
+    "address": "wdwd",
+    "amount": 600,
+    "remarks": "amomc",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795953767141,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "wdwdw",
+    "address": "wdwd",
+    "amount": 45,
+    "remarks": "rtr",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795953498551,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "wdwa",
+    "address": "dwd",
+    "amount": 45,
+    "remarks": "",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795953075557,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "awdaw",
+    "address": "awdaw",
+    "amount": 54,
+    "remarks": "amomc",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795952789681,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "wadaw",
+    "address": "wadawd",
+    "amount": 454,
+    "remarks": "amomc",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795952446317,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "OPD",
+    "name": "hahahahha",
+    "address": "wdw",
+    "amount": 5000,
+    "remarks": "amomc",
+    "pay": "G.L Opd"
+  },
+  {
+    "id": 1795935183223,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "Hospital Bill",
+    "name": "Lanch",
+    "address": "wadawd",
+    "amount": 54545454,
+    "remarks": "",
+    "pay": "G.L Hospital Bill"
+  },
+  {
+    "id": 1795935154056,
+    "date": "2026-11-29",
+    "entry_date": "2026-11-29",
+    "type": "Hospital Bill",
+    "name": "kumag",
+    "address": "wadawd",
+    "amount": 55656,
+    "remarks": "amomc",
+    "pay": "G.L Hospital Bill"
+  }
+]

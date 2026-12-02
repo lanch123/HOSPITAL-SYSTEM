@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSO - Oroquieta City</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.month-box{ background:white; padding:15px; border-radius:8px; }
+.month-box input{ padding:10px; border:1px solid #ccc; border-radius:6px; }
+/* PRINT - AYOS NA, DILI NA MAG-PATONG */
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  .sidebar { display: none !important; }
+  .main { margin-left: 0 !important; width: 100% !important; padding: 0 !important; }
+  body { background: white !important; }
+  .cards { display: none !important; }
+  .no-print, #printBtn, button, #searchBox, #searchInput { display: none !important; }
+  .hidden { display: none !important; }
+  .header { display: block !important; text-align: center !important; padding: 5px !important; margin-bottom: 10px !important; border: 1px solid #000 !important; }
+  .header img { width: 60px !important; height: 60px !important; }
+  .header h1 { font-size: 16px !important; margin: 5px 0 !important; line-height: 1.2 !important; }
+  .header p { font-size: 11px !important; margin: 0 !important; line-height: 1.2 !important; }
+  table { width: 100% !important; border-collapse: collapse !important; table-layout: fixed !important; font-size: 11px !important; }
+  th, td { border: 1px solid #000 !important; padding: 6px 4px !important; text-align: left !important; word-wrap: break-word !important; overflow-wrap: break-word !important; white-space: normal !important; color: black !important; }
+  th { background: #eee !important; font-weight: bold !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  /* AYOS NA - DASHBOARD LANG ANG TAGOON NGA LAST COLUMN (Action), DILI TANAN */
+  #dashboard table th:last-child, #dashboard table td:last-child { display: none !important; }
+  #dashboard table th:nth-child(1), #dashboard table td:nth-child(1) { width: 4% !important; }
+  #dashboard table th:nth-child(2), #dashboard table td:nth-child(2) { width: 10% !important; }
+  #dashboard table th:nth-child(3), #dashboard table td:nth-child(3) { width: 18% !important; }
+  #dashboard table th:nth-child(4), #dashboard table td:nth-child(4) { width: 18% !important; }
+  #dashboard table th:nth-child(5), #dashboard table td:nth-child(5) { width: 13% !important; }
+  #dashboard table th:nth-child(6), #dashboard table td:nth-child(6) { width: 11% !important; }
+  #dashboard table th:nth-child(7), #dashboard table td:nth-child(7) { width: 11% !important; }
+  #dashboard table th:nth-child(8), #dashboard table td:nth-child(8) { width: 15% !important; }
+  .month-box { padding: 0 !important; box-shadow: none !important; border: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div style="text-align:center; margin-bottom:10px;">
+    <img src="logo.png" style="width:90px; height:90px; object-fit:cover; border-radius:50%; border:3px solid white; background:white; padding:3px;">
+  </div>
+  <h2 style="text-align:center;">HSO - OROQUIETA<br><small>Office of the Governor</small></h2>
+  <button class="menu-btn active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+  <button class="menu-btn" onclick="showPage('add',this)">➕ Add Entry</button>
+  <button class="menu-btn" onclick="showPage('gl',this)">📄 Guarantee Letter Hospital Bill</button>
+  <button class="menu-btn" onclick="showPage('cash',this)">📄Guarantee Letter Opd</button>
+  <button class="menu-btn" onclick="showPage('monthly',this)">📅 Monthly</button>
+  <button class="logout" onclick="sessionStorage.removeItem('hso_login'); window.location.href='login.html'">LOG OUT</button>
+</div>
+<div class="main">
+  <div id="dashboard">
+    <div class="cards">
+      <div class="card"><p>Total Entries</p><h3 id="cTotal">0</h3></div>
+      <div class="card"><p>Total Amount</p><h3 id="cAmount">₱0</h3></div>
+      <div class="card"><p>G.L Hospital Bill</p><h3 id="cHosp">₱0</h3></div>
+      <div class="card"><p>G.L OPD</p><h3 id="cOpd">₱0</h3></div>
+      <div class="card" style="background:#f1fcfc"><p>TODAY</p><h3 id="cDate"></h3><p id="cTodayAmount" style="font-size:18px;font-weight:bold;margin:5px 0 0">₱0</p></div>
+    </div>
+    <div class="header" style="display:flex; align-items:center; justify-content:center; gap:15px; text-align:left;">
+      <img src="logo.png" style="width:80px; height:80px; object-fit:contain;">
+      <div><p>Republic of the Philippines</p><p>PROVINCE OF MISAMIS OCCIDENTAL</p><p>Office of the Governor</p><h1>HSO DATA GUARANTEE LETTER (OROQUIETA CITY)</h1></div>
+    </div>
+    <div id="searchBox" style="text-align:center; margin: 15px 0; display: flex; gap: 10px; justify-content: center;">
+      <input type="text" id="searchInput" placeholder="🔍 " oninput="searchTable()" style="padding: 10px 15px; width: 300px; font-size: 15px; border: 1px solid #ccc; border-radius: 8px;">
+      
+    </div>
+    <table><thead><tr><th>NO</th><th>DATE</th><th>NAME</th><th>ADDRESS</th><th>TYPE OF ASSISTANCE</th><th>AMOUNT</th><th>REMARKS</th><th>G.L Hospital/G.L Opd</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+  </div>
+  <div id="add" class="hidden">
+    <div class="form-box">
+      <h2 style="text-align:center">+ Add Entry</h2>
+      <label>DATE:</label><input id="fDate" type="date">
+      <label>NAME:</label><input id="fName" placeholder="Ex: Juan Dela Cruz">
+      <label>ADDRESS:</label><input id="fAddress" placeholder="Ex: Poblacion, Oroquieta">
+      <label>TYPE OF ASSISTANCE:</label>
+      <select id="fType" onchange="syncPay()">
+        <option value="Hospital Bill">Hospital Bill</option>
+        <option value="OPD">OPD</option>
+      </select>
+      <label>AMOUNT:</label><input id="fAmount" type="number" placeholder="Ex: 5000">
+      <label>REMARKS:</label><input id="fRemarks" placeholder="">
+      <label>G.L Hospital Bill / G.L Opd:</label>
+      <select id="fPay">
+        <option value="G.L Hospital Bill">G.L Hospital Bill</option>
+        <option value="G.L Opd">G.L Opd</option>
+      </select>
+      <button onclick="saveEntry()">Save</button>
+      <p id="msg" style="text-align:center;color:green;margin-top:10px"></p>
+    </div>
+  </div>
+  <div id="gl" class="hidden">
+    <div class="header"><h1>Guarantee Letter Hospital Bill List</h1><p>Total G.L: <b id="totalGL">₱0</b></p></div>
+    <table><thead><tr><th>NO</th><th>DATE</th><th>NAME</th><th>ADDRESS</th><th>TYPE</th><th>AMOUNT</th><th>REMARKS</th><th>G.L</th></tr></thead><tbody id="tbodyGL"></tbody></table>
+  </div>
+  <div id="cash" class="hidden">
+    <div class="header"><h1>Guarantee Letter Opd List</h1><p>Total Opd: <b id="totalCash">₱0</b></p></div>
+    <!-- AYOS NA - NAA NAY </th> SA G.L -->
+    <table><thead><tr><th>NO</th><th>DATE</th><th>NAME</th><th>ADDRESS</th><th>TYPE</th><th>AMOUNT</th><th>REMARKS</th><th>G.L</th></tr></thead><tbody id="tbodyCash"></tbody></table>
+  </div>
+  <div id="monthly" class="hidden">
+    <div class="month-box">
+      <h2 style="text-align:center; margin:0;">GUARANTEE LETTER MONTHLY</h2>
+      <div style="text-align:center; margin:15px 0;">
+        <label style="font-weight:bold;"></label><br>
+        <input type="month" id="monthlyDate" onchange="renderMonthly()" style="font-size:16px; margin-top:5px;">
+      </div>
+      <h3>G.L Hospital Bill Records - <span id="glCount">0</span> entries | Total: <span id="glTotal">₱0</span></h3>
+      <table><thead><tr><th>NO</th><th>DATE</th><th>NAME</th><th>ADDRESS</th><th>TYPE</th><th>AMOUNT</th><th>G.L Hospital Bill</th></tr></thead><tbody id="tbodyMonthlyGL"></tbody></table>
+      <br><br>
+      <h3>G.L Opd Records - <span id="cashCount">0</span> entries | Total: <span id="cashTotal">₱0</span></h3>
+      <table><thead><tr><th>NO</th><th>DATE</th><th>NAME</th><th>ADDRESS</th><th>TYPE</th><th>AMOUNT</th><th>G.L OPD</th></tr></thead><tbody id="tbodyMonthlyCash"></tbody></table>
+      <div style="text-align:center; margin-top:20px;">
+        <button onclick="window.print()" style="padding:12px 25px; background:#1976d2; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">🖨️ Print Monthly Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let data = [];
+let editId = null;
+let searchTerm = "";
+function peso(n){ return '₱' + Number(n||0).toLocaleString('en-PH'); }
+function getDate(d){ return d.date || d.entry_date || ''; }
+function el(id){ return document.getElementById(id); }
+function syncPay(){
+  let type = el('fType') ? el('fType').value : '';
+  let pay = el('fPay');
+  if(!pay) return;
+  if(type === 'Hospital Bill'){ pay.value = 'G.L Hospital Bill'; pay.options[0].disabled = false; pay.options[1].disabled = true; }
+  else if(type === 'OPD'){ pay.value = 'G.L Opd'; pay.options[0].disabled = true; pay.options[1].disabled = false; }
+}
+function searchTable(){
+  let inp = document.getElementById("searchInput");
+  if(!inp) return;
+  searchTerm = inp.value.toLowerCase().trim();
+  render();
+}
+function printPage(){ window.print(); }
+function matchesSearch(d){
+  if(!searchTerm) return true;
+  let all = ((d.name||'') + ' ' + (d.address||'') + ' ' + (d.type||'') + ' ' + (d.remarks||'') + ' ' + (d.pay||'') + ' ' + getDate(d)).toLowerCase();
+  return all.includes(searchTerm);
+}
+async function loadData(){
+  try{ let res = await fetch('/api/entries'); if(!res.ok) throw new Error('no api'); data = await res.json(); }
+  catch(e){ try{ let r2 = await fetch('data.json'); data = await r2.json(); } catch(e2){ data = JSON.parse(localStorage.getItem('hso_data') || '[]'); } }
+  render();
+}
+function showPage(id, btn){
+  if(id !== 'dashboard'){ searchTerm = ""; let inp = document.getElementById("searchInput"); if(inp) inp.value = ""; }
+  ['dashboard','add','gl','cash','monthly'].forEach(x => { if(el(x)) el(x).classList.add('hidden'); });
+  if(el(id)) el(id).classList.remove('hidden');
+  document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id === 'add') syncPay();
+  if(id === 'monthly') renderMonthly(); else render();
+}
+async function saveEntry(){
+  let date = el('fDate').value;
+  let name = el('fName').value.trim();
+  let amount = Number(el('fAmount').value);
+  if(!name || !amount){ alert('Palihog butangi ug Name ug Amount!'); return; }
+  if(!date){ alert('Palihog butangi ug Date!'); return; }
+  syncPay();
+  let obj = { id: editId || Date.now(), date: date, entry_date: date, type: el('fType').value, name: name, address: el('fAddress').value.trim(), amount: amount, remarks: el('fRemarks').value, pay: el('fPay').value };
+  try{
+    if(editId){ await fetch('/api/entries/' + editId, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj) }); }
+    else { await fetch('/api/entries', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(obj) }); }
+  } catch(e){
+    if(editId){ let i = data.findIndex(x=>x.id==editId); if(i!==-1) data[i]=obj; } else { data.push(obj); }
+    localStorage.setItem('hso_data', JSON.stringify(data));
+  }
+  editId = null;
+  ['fDate','fName','fAddress','fAmount','fRemarks'].forEach(i=>{ if(el(i)) el(i).value=''; });
+  if(el('fType')) el('fType').value = 'Hospital Bill';
+  syncPay();
+  if(el('msg')) el('msg').textContent = '✅ Na-save na!';
+  await loadData();
+  showPage('dashboard', document.querySelectorAll('.menu-btn')[0]);
+}
+async function delEntry(id){
+  if(!confirm('DELETE?')) return;
+  try{
+    let res = await fetch('/api/entries/' + id, { method:'DELETE' });
+    if(!res.ok) throw new Error('no api');
+    await loadData();
+  } catch(e){
+    data = data.filter(x => x.id != id);
+    localStorage.setItem('hso_data', JSON.stringify(data));
+    render();
+    renderMonthly();
+  }
+}
+function editEntry(id){
+  let d = data.find(x => x.id == id);
+  if(!d) return;
+  editId = id;
+  el('fDate').value = getDate(d);
+  el('fType').value = d.type||'Hospital Bill';
+  el('fName').value = d.name||'';
+  el('fAddress').value = d.address||'';
+  el('fAmount').value = d.amount||'';
+  el('fRemarks').value = d.remarks||'';
+  syncPay();
+  el('fPay').value = d.pay||'G.L Hospital Bill';
+  showPage('add', document.querySelectorAll('.menu-btn')[1]);
+}
+function render(){
+  let filtered = data.filter(matchesSearch);
+  if(el('cTotal')) el('cTotal').textContent = data.length;
+  if(el('cAmount')) el('cAmount').textContent = peso(data.reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('cHosp')) el('cHosp').textContent = peso(data.filter(d=>d.type==='Hospital Bill').reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('cOpd')) el('cOpd').textContent = peso(data.filter(d=>d.type==='OPD').reduce((s,d)=>s+Number(d.amount||0),0));
+  let now = new Date();
+  let todayStr = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  let todayList = data.filter(d=>getDate(d)===todayStr);
+  if(el('cDate')) el('cDate').textContent = new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'});
+  if(el('cTodayAmount')) el('cTodayAmount').textContent = peso(todayList.reduce((s,d)=>s+Number(d.amount||0),0))+' ('+todayList.length+' entries)';
+  if(el('tbody')) el('tbody').innerHTML = filtered.map((d,i)=>`<tr><td>${i+1}</td><td>${getDate(d)}</td><td><b>${d.name}</b></td><td>${d.address||''}</td><td>${d.type}</td><td>${peso(d.amount)}</td><td>${d.remarks||''}</td><td>${d.pay||''}</td><td><button onclick="editEntry(${d.id})">✏️</button> <button onclick="delEntry(${d.id})">🗑️</button></td></tr>`).join('') || '<tr><td colspan="9" style="text-align:center">Wala pay entry</td></tr>';
+  let gl = filtered.filter(d=>{ let p = (d.pay||'').toLowerCase(); return p.includes('hospital') || d.type === 'Hospital Bill'; });
+  let cash = filtered.filter(d=>{ let p = (d.pay||'').toLowerCase(); return p.includes('opd') || d.type === 'OPD'; });
+  if(el('totalGL')) el('totalGL').textContent = peso(gl.reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('totalCash')) el('totalCash').textContent = peso(cash.reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('tbodyGL')) el('tbodyGL').innerHTML = gl.map((d,i)=>`<tr><td>${i+1}</td><td>${getDate(d)}</td><td>${d.name}</td><td>${d.address||''}</td><td>${d.type}</td><td>${peso(d.amount)}</td><td>${d.remarks||''}</td><td>${peso(d.amount)}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center">Wala pay G.L</td></tr>';
+  // AYOS NA - OPD LIST - 8 COLUMNS, NAA NA ANG NAME
+  if(el('tbodyCash')) el('tbodyCash').innerHTML = cash.map((d,i)=>`<tr><td>${i+1}</td><td>${getDate(d)}</td><td>${d.name}</td><td>${d.address||''}</td><td>${d.type}</td><td>${peso(d.amount)}</td><td>${d.remarks||''}</td><td>${peso(d.amount)}</td></tr>`).join('') || '<tr><td colspan="8" style="text-align:center">Wala pay G.L OPD</td></tr>';
+}
+function renderMonthly(){
+  let monthInput = el('monthlyDate') ? el('monthlyDate').value : '';
+  if(!monthInput){
+    let now = new Date();
+    monthInput = now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+    if(el('monthlyDate')) el('monthlyDate').value = monthInput;
+  }
+  let monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  let parts = monthInput.split('-');
+  let label = monthNames[Number(parts[1])-1] + ' ' + parts[0];
+  if(el('monthlyTitle')) el('monthlyTitle').textContent = label + ' GUARANTEE LETTER RECORDS';
+  let hospList = data.filter(d => getDate(d).startsWith(monthInput) && d.type === 'Hospital Bill');
+  let opdList = data.filter(d => getDate(d).startsWith(monthInput) && d.type === 'OPD');
+  hospList.sort((a,b)=> getDate(a).localeCompare(getDate(b)));
+  opdList.sort((a,b)=> getDate(a).localeCompare(getDate(b)));
+  if(el('glCount')) el('glCount').textContent = hospList.length;
+  if(el('glTotal')) el('glTotal').textContent = peso(hospList.reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('cashCount')) el('cashCount').textContent = opdList.length;
+  if(el('cashTotal')) el('cashTotal').textContent = peso(opdList.reduce((s,d)=>s+Number(d.amount||0),0));
+  if(el('tbodyMonthlyGL')) el('tbodyMonthlyGL').innerHTML = hospList.map((d,i)=>`<tr><td>${i+1}</td><td>${getDate(d)}</td><td><b>${d.name}</b></td><td>${d.address||''}</td><td>${d.type}</td><td>${peso(d.amount)}</td><td>${d.pay||''}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center; padding:15px;">Wala pay G.L ani nga bulan</td></tr>';
+  if(el('tbodyMonthlyCash')) el('tbodyMonthlyCash').innerHTML = opdList.map((d,i)=>`<tr><td>${i+1}</td><td>${getDate(d)}</td><td><b>${d.name}</b></td><td>${d.address||''}</td><td>${d.type}</td><td>${peso(d.amount)}</td><td>${d.pay||''}</td></tr>`).join('') || '<tr><td colspan="7" style="text-align:center; padding:15px;">Wala pay Cash ani nga bulan</td></tr>';
+}
+loadData();
+document.addEventListener('DOMContentLoaded', ()=>{ if(el('fType')) syncPay(); });
+</script>
+</body>
+</html>
